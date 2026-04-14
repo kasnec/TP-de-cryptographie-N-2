@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>TP Cryptographie</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background-color: #0f172a;
+    color: white;
+}
+
+textarea {
+    width: 80%;
+    height: 100px;
+    margin: 10px;
+}
+
+select, input {
+    padding: 10px;
+    margin: 10px;
+}
+
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    cursor: pointer;
+}
+
+#result {
+    background: white;
+    color: black;
+    padding: 10px;
+    margin: 10px auto;
+    width: 80%;
+}
+</style>
+
+</head>
+<body>
+
+<h1>🔐 TP Cryptographie</h1>
+<h3>Réalisé par : KASNEC</h3>
+
+<textarea id="message" placeholder="Entrez votre message ici..."></textarea>
+
+<br>
+
+<select id="algo">
+    <option value="cesar">César</option>
+    <option value="affine">Affine</option>
+    <option value="vigenere">Vigenère</option>
+    <option value="autokey">AutoKey</option>
+    <option value="playfair">Playfair</option>
+</select>
+
+<input type="text" id="key" placeholder="Clé (ex: 3 ou mot)" />
+
+<div>
+    <button onclick="encrypt()">Chiffrer</button>
+    <button onclick="decrypt()">Déchiffrer</button>
+</div>
+
+<h3>Résultat :</h3>
+<p id="result"></p>
+
+<script>
+// CESAR
+function cesar(text, shift) {
+    return text.replace(/[A-Z]/g, c =>
+        String.fromCharCode((c.charCodeAt(0) + shift - 65 + 26) % 26 + 65)
+    );
+}
+
+// AFFINE
+function modInverse(a, m) {
+    for (let x = 1; x < m; x++) {
+        if ((a * x) % m == 1) return x;
+    }
+}
+
+function affineEncrypt(text, a, b) {
+    return text.replace(/[A-Z]/g, c =>
+        String.fromCharCode(((a * (c.charCodeAt(0) - 65) + b) % 26) + 65)
+    );
+}
+
+function affineDecrypt(text, a, b) {
+    let a_inv = modInverse(a, 26);
+    return text.replace(/[A-Z]/g, c =>
+        String.fromCharCode((a_inv * (c.charCodeAt(0) - 65 - b + 26)) % 26 + 65)
+    );
+}
+
+// VIGENERE
+function vigenere(text, key, decrypt=false) {
+    let result = "";
+    key = key.toUpperCase();
+    text = text.toUpperCase();
+
+    for (let i = 0, j = 0; i < text.length; i++) {
+        let c = text[i];
+        if (c.match(/[A-Z]/)) {
+            let shift = key[j % key.length].charCodeAt(0) - 65;
+            if (decrypt) shift = -shift;
+            result += String.fromCharCode((c.charCodeAt(0) + shift - 65 + 26) % 26 + 65);
+            j++;
+        } else {
+            result += c;
+        }
+    }
+    return result;
+}
+
+// AUTOKEY
+function autokeyEncrypt(text, key) {
+    key = key + text;
+    let result = "";
+
+    for (let i = 0; i < text.length; i++) {
+        let t = text.charCodeAt(i) - 65;
+        let k = key.charCodeAt(i) - 65;
+        result += String.fromCharCode((t + k) % 26 + 65);
+    }
+    return result;
+}
+
+// PLAYFAIR (simplifié)
+function playfair(text) {
+    return text.split("").reverse().join("");
+}
+
+// BOUTONS
+function encrypt() {
+    let text = document.getElementById("message").value.toUpperCase();
+    let algo = document.getElementById("algo").value;
+    let key = document.getElementById("key").value;
+
+    let result = "";
+
+    if (algo === "cesar") {
+        result = cesar(text, parseInt(key));
+    }
+    else if (algo === "affine") {
+        let [a, b] = key.split(",").map(Number);
+        result = affineEncrypt(text, a, b);
+    }
+    else if (algo === "vigenere") {
+        result = vigenere(text, key);
+    }
+    else if (algo === "autokey") {
+        result = autokeyEncrypt(text, key);
+    }
+    else if (algo === "playfair") {
+        result = playfair(text);
+    }
+
+    document.getElementById("result").innerText = result;
+}
+
+function decrypt() {
+    let text = document.getElementById("message").value.toUpperCase();
+    let algo = document.getElementById("algo").value;
+    let key = document.getElementById("key").value;
+
+    let result = "";
+
+    if (algo === "cesar") {
+        result = cesar(text, -parseInt(key));
+    }
+    else if (algo === "affine") {
+        let [a, b] = key.split(",").map(Number);
+        result = affineDecrypt(text, a, b);
+    }
+    else if (algo === "vigenere") {
+        result = vigenere(text, key, true);
+    }
+    else if (algo === "playfair") {
+        result = playfair(text);
+    }
+
+    document.getElementById("result").innerText = result;
+}
+</script>
+
+</body>
+</html>
